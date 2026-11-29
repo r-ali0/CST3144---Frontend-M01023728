@@ -229,7 +229,7 @@ id="home" v-if="currentPage === 'home'">
 id="cart" v-if="currentPage === 'cart'">
   <div class="container">
     
-    <div class="card shadow mt-2 mb-0 cart-card">
+    <div class="card shadow mt-3 mb-0 cart-card">
 
       <!--Header-->
          <div class="card-header bg-success text-white">
@@ -299,9 +299,11 @@ id="cart" v-if="currentPage === 'cart'">
       </div>
       <div class="modal-body">
 
-        <!--Validation Message-->
+        <!--Validation Messages-->
         <p v-if="customerPhone && !/^[0-9]+$/.test(customerPhone)"
         class="text-danger">Numbers Only!</p>
+
+        <p v-if="orderSubmitted" class="text-success">Order Successfully Submitted!</p>
 
         <!--Name-->
         <div class="mb-3">
@@ -313,11 +315,6 @@ id="cart" v-if="currentPage === 'cart'">
         <div class="mb-3">
           <label class="form-label"><i class="fa-solid fa-phone"></i></i></label>
           <input type="text" class="form-control" placeholder="Phone" v-model="customerPhone">
-        </div>
-
-        <!--Confirmation-->
-        <div v-if="orderSubmitted" class="alert alert-success">
-          Order successfully!
         </div>
 
         <button class="btn btn-success"
@@ -440,14 +437,16 @@ id="cart" v-if="currentPage === 'cart'">
 
       try {
 
-        //Order attributes
+        //Order attributes name, phone, lessons picked with 
+        // their subject name and id
         const order = {
 
           name: this.customerName,
           phone: this.customerPhone,
-
-          lessonIds: this.cart.map(item => item.id),
-          spaces: this.cart.length
+          lessons: this.cart.map(item => ({
+            id: item.id,
+            subject: item.subject
+          }))
         };
 
         //awaits backend POST orders route
@@ -464,6 +463,12 @@ id="cart" v-if="currentPage === 'cart'">
         //shows posted order.
         const result = await response.json();
         console.log(result);
+
+        //returns Order Successful to user and clears cart and inputs
+        this.orderSubmitted = true;
+        this.cart = [];
+        this.customerName = "";
+        this.customerPhone = "";
 
         //Error response
       } catch (error) {
