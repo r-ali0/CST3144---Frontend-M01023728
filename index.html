@@ -472,7 +472,7 @@ id="cart" v-if="currentPage === 'cart'">
     computed: {
 
       //Sort Function - Okay in frontend
-      sortedLessons() {
+      sortedLessons(){
 
         //Lesson List
         let lessonsList = [...this.lessons];
@@ -492,9 +492,20 @@ id="cart" v-if="currentPage === 'cart'">
           }
 
         return lessonsList;
+      },
+
+      //Checkout validation
+      validCheckout(){
+
+        //Makes sure that both inputs contain something
+        const vName = this.customerName.trim().length > 0;
+        const vPhone = this.customerPhone.trim().length > 0;
+
+        //If valid button works
+        return vName && vPhone;
       }
     }
-  })
+  });
   myApp.mount("#UBapplication")
 </script>
 </body>
