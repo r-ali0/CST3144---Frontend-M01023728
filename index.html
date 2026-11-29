@@ -229,7 +229,7 @@ id="home" v-if="currentPage === 'home'">
 id="cart" v-if="currentPage === 'cart'">
   <div class="container">
     
-    <div class="card shadow mt-5 mb-0 cart-card">
+    <div class="card shadow mt-2 mb-0 cart-card">
 
       <!--Header-->
          <div class="card-header bg-success text-white">
@@ -277,8 +277,7 @@ id="cart" v-if="currentPage === 'cart'">
     </button>
   
   <!--Checkout button-->
-    <button class="btn btn-success"
-      @click="showCart = false" data-bs-toggle="modal" 
+    <button class="btn btn-success" data-bs-toggle="modal" 
       data-bs-target="#checkoutModal">
 
       <i class="fas fa-shopping-cart me-2"></i>
@@ -314,12 +313,12 @@ id="cart" v-if="currentPage === 'cart'">
 
         <!--Confirmation-->
         <div v-if="orderSubmitted" class="alert alert-success">
-          Order submitted successfully!
+          Order successfully!
         </div>
 
         <button class="btn btn-success"
         :disabled="!validCheckout"
-        v-on:click="sumbmitOrder">Checkout!</button>
+        v-on:click="submitOrder">Checkout!</button>
 
       </div>
     </div>
@@ -412,7 +411,7 @@ id="cart" v-if="currentPage === 'cart'">
       this.cart.splice(item, 1);
     },
 
-    //async function to retireve lessons from backend
+    //ASYNC FUNCTION TO RETRIVE LESSON DATA FROM DATABASE
     async getLessons(){
 
       try {
@@ -429,6 +428,34 @@ id="cart" v-if="currentPage === 'cart'">
       } catch (error) {
         console.error('Failed to retrieve lesson from backend', error);
 
+      }
+    },
+
+    //ASYNC FUNCTION TO SUBMIT ORDER WITH CUSTOMER INPUT
+    async submitOrder(){
+
+      try {
+        const order = {
+
+          name: this.customerName,
+          phone: this.customerPhone,
+
+          lessonIds: this.cart.map(item => item.id),
+          spaces: this.cart.length
+        };
+
+        const response = await fetch(
+          'https://m01023728-backend.onrender.com/orders/M01023728', 
+
+          {
+            method:'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(order)
+          }
+        );
+
+      } catch (error) {
+        console.error('Failed to submit order', error);
       }
     }
 
