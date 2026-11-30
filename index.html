@@ -487,7 +487,7 @@ id="cart" v-if="currentPage === 'cart'">
       try {
 
         //Fetches data and updates it within the database
-        const response = await fetch('https://m01023728-backend.onrender.com/lessons/M01023728/${lesson.id}',
+        const response = await fetch(`https://m01023728-backend.onrender.com/lessons/M01023728/${lesson.id}`,
           {
             method:'PUT',
             headers: {
