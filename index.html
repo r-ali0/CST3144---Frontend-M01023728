@@ -21,7 +21,7 @@
 </head>
 <body class="body-Lgreen">
 
-    <!--NAVIGATION BAR = ABOUT, HOME, CLASSES, BOOKINGS-->
+    <!--==========NAVIGATION BAR = ABOUT, HOME, CLASSES, BOOKINGS===========-->
     <!--"Logo"-->
 <div id="UBapplication">
   <nav class="navbar bg-success fixed-top">
@@ -58,8 +58,8 @@
         </ul>
 
         <!--Search and Input Button-->
-        <form class="d-flex mt-3" role="search">
-          <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search"/>
+        <form class="d-flex mt-3" role="search" @submit.prevent="searchLessons">
+          <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search" v-model="searchTerm"/>
           <button class="btn btn-outline-success" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
         </form>
 
@@ -85,7 +85,7 @@
   </div>
 </nav>
 
-<!--HOME PAGE SECTION-->
+<!--===========================HOME PAGE SECTION============================-->
 <section class="home-section" 
 id="home" v-if="currentPage === 'home'">
   <div class="container">
@@ -111,7 +111,7 @@ id="home" v-if="currentPage === 'home'">
   </div>
 </section>
 
-<!--CLASSES SECTION-->
+<!--==============================CLASSES SECTION============================-->
 <section class="class-section" v-if="!showCart"
  id="classes" v-if="currentPage === 'classes'" v-if="currentPage === 'classes'">
   <div class="container">
@@ -224,7 +224,7 @@ id="home" v-if="currentPage === 'home'">
   </div>
 </section>
 
-<!--CART SECTION-->
+<!--=========================CART SECTION=============================-->
 <section class="cart-section" v-if="showCart" 
 id="cart" v-if="currentPage === 'cart'">
   <div class="container">
@@ -336,7 +336,10 @@ id="cart" v-if="currentPage === 'cart'">
     data() {
       return {
 
-        //Customer Input
+        //Search Input
+        searchTerm: "",
+
+        //Customer Input and order submission
         customerName: "",
         customerPhone: "",
         orderSubmitted: false,
@@ -375,7 +378,7 @@ id="cart" v-if="currentPage === 'cart'">
       }
     },
     
-    //METHODS ----------------------------
+    //========================== METHODS ============================
     methods: {
 
       //Shows lesson details in modal after clicking information
@@ -386,6 +389,8 @@ id="cart" v-if="currentPage === 'cart'">
         this.addedToCart = false;
         console.log("Lessons:", lesson)
       },
+
+//-------------------------------------------------------------------------------------------------
 
     //Adds to cart and is counted and subtracted
     addToCart(lesson) {
@@ -402,7 +407,9 @@ id="cart" v-if="currentPage === 'cart'">
       }
     },
 
-    //Okay to leave in the frontend
+//--------------------------------------------------------------------------------------------------
+
+    //Function to remove item from cart
     removeFromCart(item) {
 
       //If user did not book add the spaces back
@@ -411,6 +418,8 @@ id="cart" v-if="currentPage === 'cart'">
       const index = this.cart.indexOf(item);
       this.cart.splice(item, 1);
     },
+
+//--------------------------------------------------------------------------------------------
 
     //ASYNC FUNCTION TO RETRIVE LESSON DATA FROM DATABASE
     async getLessons(){
@@ -432,6 +441,7 @@ id="cart" v-if="currentPage === 'cart'">
       }
     },
 
+//-------------------------------------------------------------------------------------------
     //ASYNC FUNCTION TO SUBMIT ORDER WITH CUSTOMER INPUT
     async submitOrder(){
 
@@ -480,6 +490,7 @@ id="cart" v-if="currentPage === 'cart'">
         console.error('Failed to submit order', error);
       }
     },
+//-------------------------------------------------------------------------------
 
     //ASYNC FUNCTION TO UPDATE LESSONS WITHIN DATABASE
     async updateLessons(lesson){
@@ -508,18 +519,44 @@ id="cart" v-if="currentPage === 'cart'">
       } catch (error){
         console.error('Failed to update lesson', error);
       }
+    },
+//---------------------------------------------------------------------------------------------
+
+    //ASYNC FUNTION TO SEARCH LESSONS AND DISPLAYON LESSONS CARD
+    async searchLessons(){
+
+      try {
+    
+        //If there is no lessons in search input returns all lessons
+        if (!this.searchTerm.trim()) {
+        await this.getLessons();
+        return;
+      }
+
+      //fetches search query from backend and looks within the database
+        const response = await fetch(`https://m01023728-backend.onrender.com/search/M01023728?q=${this.searchTerm}`);
+
+        //If successful displays lessons with the search query
+        const lessons = await response.json();
+        this.lessons = lessons;
+
+        //Error response
+    } catch (error) {
+      console.error('Search Failed', error);
     }
+  },
 
   },
 
-    //MOUNTED -----------------------------
+    //=========================== MOUNTED ===========================
+
     mounted() {
 
       //Fetching lessons from backend
       this.getLessons();
     },
 
-    //COMPUTED ----------------------------
+    //============================= COMPUTED ==============================
     computed: {
 
       //Sort Function - Okay in frontend
@@ -544,6 +581,8 @@ id="cart" v-if="currentPage === 'cart'">
 
         return lessonsList;
       },
+
+//---------------------------------------------------------------------------------------------
 
       //Checkout validation
       validCheckout(){
