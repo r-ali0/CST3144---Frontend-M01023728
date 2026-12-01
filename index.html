@@ -321,6 +321,9 @@ id="cart" v-if="currentPage === 'cart'">
         <p v-if="orderSubmitted" class="text-success">Order Successfully Submitted! Cart is now empty.</p>
 
         <p v-if="orderSubmitted" class="text-success fw-bold">Your Enrolment Number: {{ enrolmentNumber }}!</p>
+        <p v-if="emptyCartMessage" class="text-danger">Cart is empty. Please add a lesson first.</p>
+
+
         
 
         <!--Name Input-->
@@ -358,6 +361,9 @@ id="cart" v-if="currentPage === 'cart'">
     //============================DATA==================================================
     data() {
       return {
+
+        //Empty cart message
+        emptyCartMessage: false,
 
         //Enrolment Number
         enrolmentNumber: null,
@@ -471,6 +477,21 @@ id="cart" v-if="currentPage === 'cart'">
     //ASYNC FUNCTION TO SUBMIT ORDER WITH CUSTOMER INPUT
     async submitOrder(){
 
+      //resets order confirmation/enrolment after order for another user
+      this.orderSubmitted = false;
+      this.enrolmentNumber = null;
+
+      //if cart is empty display message
+      if (this.cart.length === 0){
+        this.emptyCartMessage = true;
+
+      //times out message after 5 seconds
+      setTimeout(() => {
+        this.emptyCartMessage = false;
+      }, 5000);
+      return;
+
+      }
       try {
 
         //Order attributes name, phone, lessons picked with 
@@ -522,9 +543,7 @@ id="cart" v-if="currentPage === 'cart'">
         setTimeout(() => { 
           this.orderSubmitted = false;
           this.enrolmentNumber = null;
-          this.cart = [];
-          this.customerName = "";
-          this.customerPhone = "";}, 5000);
+          }, 5000);
 
         //Error response
       } catch (error) {
