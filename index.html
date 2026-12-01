@@ -318,7 +318,7 @@ id="cart" v-if="currentPage === 'cart'">
         <p v-if="customerPhone && !/^[0-9]+$/.test(customerPhone)"
         class="text-danger">Numbers Only!</p>
 
-        <p v-if="orderSubmitted" class="text-success">Order Successfully Submitted!</p>
+        <p v-if="orderSubmitted" class="text-success">Order Successfully Submitted! Cart is now empty.</p>
 
         <p v-if="orderSubmitted" class="text-success fw-bold">Your Enrolment Number: {{ enrolmentNumber }}!</p>
         
@@ -518,6 +518,14 @@ id="cart" v-if="currentPage === 'cart'">
         this.customerName = "";
         this.customerPhone = "";
 
+        //Clears order confirmation, car after 5 seconds
+        setTimeout(() => { 
+          this.orderSubmitted = false;
+          this.enrolmentNumber = null;
+          this.cart = [];
+          this.customerName = "";
+          this.customerPhone = "";}, 5000);
+
         //Error response
       } catch (error) {
         console.error('Failed to submit order', error);
@@ -580,7 +588,7 @@ id="cart" v-if="currentPage === 'cart'">
   },
   //-----------------------------------------------------------------------------------------------------------
 
-  //ASYNC FUNCTION TO RETURN ENROLMENT NUMBER
+  //ASYNC FUNCTION TO RETURN ENROLMENT NUMBER - 
   async getEnrolmentNumber(lessonId){
 
     try {
