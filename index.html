@@ -314,13 +314,18 @@ id="cart" v-if="currentPage === 'cart'">
       </div>
       <div class="modal-body">
 
-        <!--Validation Messages and Enrolment Number-->
+        <!--Validation Messages and Enrolment Numbers-->
         <p v-if="customerPhone && !/^[0-9]+$/.test(customerPhone)"
         class="text-danger">Numbers Only!</p>
 
         <p v-if="orderSubmitted" class="text-success">Order Successfully Submitted! Cart is now empty.</p>
 
-        <p v-if="orderSubmitted" class="text-success fw-bold">Your Enrolment Number: {{ enrolmentNumber }}!</p>
+        <p v-if="orderSubmitted" class="text-success fw-bold">Your Enrolment Numbers: 
+          <span v-for="(number, index) in enrolmentNumber":key="index">
+            {{ number }}<span v-if="index < enrolmentNumber.length - 1"></span>, 
+          </span>
+        </p>
+
         <p v-if="emptyCartMessage" class="text-danger">Cart is empty. Please add a lesson first.</p>
 
 
@@ -341,7 +346,7 @@ id="cart" v-if="currentPage === 'cart'">
         <!--Checkout Button-->
         <button class="btn btn-success"
         :disabled="!validCheckout"
-        v-on:click="submitOrder">Checkout!</button>
+        v-on:click="Checkout">Checkout!</button>
 
       </div>
     </div>
@@ -366,7 +371,7 @@ id="cart" v-if="currentPage === 'cart'">
         emptyCartMessage: false,
 
         //Enrolment Number
-        enrolmentNumber: null,
+        enrolmentNumber: [],
 
         //Search Input
         searchTerm: "",
@@ -475,11 +480,11 @@ id="cart" v-if="currentPage === 'cart'">
 //-------------------------------------------------------------------------------------------
 
     //ASYNC FUNCTION TO SUBMIT ORDER WITH CUSTOMER INPUT
-    async submitOrder(){
+    async Checkout(){
 
       //resets order confirmation/enrolment after order for another user
       this.orderSubmitted = false;
-      this.enrolmentNumber = null;
+      this.enrolmentNumber = [];
 
       //if cart is empty display message
       if (this.cart.length === 0){
@@ -526,11 +531,9 @@ id="cart" v-if="currentPage === 'cart'">
           await this.updateLessons(lesson);
         }
 
-        
-        if (this.cart.length > 0) {
-          await this.getEnrolmentNumber(
-            this.cart[0].id
-          );
+        //gets enrolment numbers from specific lesson
+        for (const lesson of this.cart) {
+          await this.getEnrolmentNumber(lesson.id);
         }
 
         //returns Order Successful to user and clears cart and inputs
@@ -617,7 +620,7 @@ id="cart" v-if="currentPage === 'cart'">
 
       //If successful responds with calculated enrolment number
       const result = await response.json();
-      this.enrolmentNumber = result.enrolment;
+      this.enrolmentNumber.push(result.enrolment);
       console.log(result);
 
       //Error Response
